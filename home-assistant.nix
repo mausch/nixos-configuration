@@ -62,6 +62,69 @@
   services.home-assistant = {
     enable = true;
 
+    lovelaceConfig = {
+      title = "Home";
+      views = [
+        {
+          title = "Home";
+          path = "home";
+          icon = "mdi:home";
+          type = "sections";
+          max_columns = 3;
+          sections = [
+            {
+              type = "grid";
+              title = "Lights";
+              cards = [
+                {
+                  type = "tile";
+                  entity = "light.living";
+                  name = "Living";
+                  features = [ { type = "light-brightness"; } ];
+                }
+                {
+                  type = "tile";
+                  entity = "light.panel";
+                  name = "Panel";
+                  features = [ { type = "light-brightness"; } ];
+                }
+                {
+                  type = "tile";
+                  entity = "light.mauricio_lights";
+                  name = "Mauricio";
+                  features = [ { type = "light-brightness"; } ];
+                }
+              ];
+            }
+            {
+              type = "grid";
+              title = "Computers";
+              cards = [
+                {
+                  type = "tile";
+                  entity = "switch.dell_tower";
+                  name = "Dell Tower";
+                  features = [ { type = "toggle"; } ];
+                }
+                {
+                  type = "tile";
+                  entity = "switch.synergy_server";
+                  name = "Synergy Server";
+                  features = [ { type = "toggle"; } ];
+                }
+                {
+                  type = "tile";
+                  entity = "switch.ryoga";
+                  name = "Ryoga";
+                  features = [ { type = "toggle"; } ];
+                }
+              ];
+            }
+          ];
+        }
+      ];
+    };
+
     config = {
       # discovery = {};
       mqtt = {
@@ -121,6 +184,13 @@
           entities = [ "light.0xf0d1b8000013d16f" ];
         }
       ];
+      lovelace.dashboards.nixos-lovelace = {
+        mode = "yaml";
+        filename = "ui-lovelace.yaml";
+        title = "Home";
+        icon = "mdi:home";
+        show_in_sidebar = true;
+      };
 #      samsungtv = {
 #        host = "192.168.0.7";
 #      };
