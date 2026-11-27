@@ -37,7 +37,7 @@ format = " $icon $ip "
 block = "battery"
 if_command = "test -e /sys/class/power_supply/BAT0"
 [block.format]
-full = " $icon  $percentage $time "
+full = " $icon  $percentage {$time |}"
 
 [[block]]
 block = "time"
