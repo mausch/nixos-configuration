@@ -296,7 +296,8 @@ fonts = {
      moonlight-qt
      keepassxc
 
-     pkgs-unstable.antigravity
+     pkgs-unstable.antigravity-ide
+     pkgs-unstable.antigravity-cli
      pkgs-unstable.zed-editor
    ]);
 
