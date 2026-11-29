@@ -101,6 +101,9 @@ in
       isNormalUser = true;
       home = "/home/mauricio";
       extraGroups = [ "wheel" "audio" "docker" "networkmanager" "libvirtd" "vboxusers" "video" "i2c" ];
+      openssh.authorizedKeys.keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA/Ji6XB4F7rnGXJsJHi+oKlK1bZcOuYvPUASsUKa75r mauricioscheffer@gmail.com"
+      ];
     };
   };
 
