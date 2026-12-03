@@ -29,6 +29,7 @@ common.recursiveMerge [
   imports =
     [
       ./buchu-hardware-configuration.nix
+      ./git-server.nix
     ];
 
   # Bootloader.
