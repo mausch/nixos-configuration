@@ -195,6 +195,9 @@ common.recursiveMerge [
     isNormalUser = true;
     description = "mauricio";
     extraGroups = [ "networkmanager" "wheel" "docker" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA/Ji6XB4F7rnGXJsJHi+oKlK1bZcOuYvPUASsUKa75r mauricioscheffer@gmail.com"
+    ];
     packages = with pkgs; [
       firefox
     ];
