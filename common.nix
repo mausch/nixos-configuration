@@ -3,7 +3,7 @@ let
   opencode-base = if opencode == null then null else
     opencode.packages.${system}.default.overrideAttrs (old: lib.optionalAttrs (system == "x86_64-linux") {
       node_modules = old.node_modules.overrideAttrs {
-        outputHash = "sha256-s8XswivimwgzG0wMleHee5zliDKd+UC84eAvBvzr6cI=";
+        outputHash = "sha256-9UT1bxXzWyavSQuQed8P7jBGd21qIPQYIA7fnn2K2jI=";
       };
       postPatch = (old.postPatch or "") + ''
         substituteInPlace packages/cli/script/build.ts \

@@ -11,7 +11,7 @@
     };
     nix-lang-server.url = "github:oxalica/nil";
     opencode = {
-      url = "github:anomalyco/opencode/v2.2.6";
+      url = "github:anomalyco/opencode/v2.4.4";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     opencode-cli-wrapper = {
