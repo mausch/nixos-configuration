@@ -248,4 +248,21 @@ rec {
       };
     };
 
+  antigravityService =
+    {
+      description = "Antigravity remote-control daemon";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+      serviceConfig = {
+        Restart = "on-failure";
+        RestartSec = 10;
+        Type = "simple";
+        Environment = [ "HOME=/home/mauricio" "PATH=/run/current-system/sw/bin:/run/wrappers/bin" ];
+        WorkingDirectory = "/home/mauricio";
+        ExecStart = ''${pkgs.antigravity-cli}/bin/agy remote-control serve'';
+        User = "mauricio";
+      };
+    };
+
 }

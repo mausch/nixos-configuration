@@ -759,6 +759,8 @@ fonts = {
 
   systemd.services.codex = common-unstable.codexService;
 
+  systemd.services.antigravity = common-unstable.antigravityService;
+
   services.avahi = {
     enable = true;
     publish = {
