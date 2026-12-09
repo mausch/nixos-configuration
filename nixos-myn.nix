@@ -51,6 +51,7 @@ in
   networking.enableIPv6 = false;
   networking.networkmanager.enable = true;
   networking.networkmanager.wifi.powersave = false;
+  services.resolved.enable = true;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   networking.firewall.enable = false;
