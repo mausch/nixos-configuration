@@ -52,6 +52,10 @@ in
   networking.networkmanager.enable = true;
   networking.networkmanager.wifi.powersave = false;
   services.resolved.enable = true;
+  services.resolved.settings.Resolve = {
+    DNS = [ "127.0.0.1:5354" ];
+    Domains = [ "~local.myn.co.uk" ];
+  };
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   networking.firewall.enable = false;
