@@ -56,6 +56,7 @@ in
     DNS = [ "127.0.0.1:5354" ];
     Domains = [ "~local.myn.co.uk" ];
   };
+  security.pki.certificateFiles = [ ./myn-dev-rootCA.pem ];
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   networking.firewall.enable = false;
