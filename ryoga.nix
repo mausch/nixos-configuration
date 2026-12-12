@@ -39,6 +39,12 @@ common.recursiveMerge [
   boot.supportedFilesystems = [ "ntfs" ];
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
+  fileSystems."/mnt/windows" = {
+    device = "/dev/disk/by-uuid/724AA3704AA33031";
+    fsType = "ntfs3";
+    options = [ "rw" "uid=1000" "gid=100" "umask=0002" "nofail" ];
+  };
+
   # Use the GRUB 2 boot loader.
   boot.loader.grub.enable = false;
   boot.loader.efi.canTouchEfiVariables = true;
