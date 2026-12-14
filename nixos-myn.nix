@@ -30,6 +30,9 @@ in
   };
   boot.kernelParams = [ "ipv6.disable=1" "nmi_watchdog=panic" "softlockup_panic=1" "panic=10" ];
   systemd.settings.Manager.RuntimeWatchdogSec = "30s";
+  systemd.tmpfiles.rules = [
+    "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1"
+  ];
 
   zramSwap = {
     enable = true;
