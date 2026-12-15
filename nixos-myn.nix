@@ -33,6 +33,7 @@ in
   systemd.tmpfiles.rules = [
     "w /sys/devices/system/cpu/intel_pstate/no_turbo - - - - 1"
   ];
+  powerManagement.cpufreq.max = 2800000;
 
   zramSwap = {
     enable = true;
