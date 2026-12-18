@@ -35,6 +35,7 @@ format = " $icon $ip "
 
 [[block]]
 block = "battery"
+charging_format = " $icon  $percentage $power {$time |}"
 if_command = "test -e /sys/class/power_supply/BAT0"
 [block.format]
 full = " $icon  $percentage {$time |}"
