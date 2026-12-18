@@ -172,8 +172,6 @@ in
     adwaita-qt
     arc-theme
     arc-icon-theme
-    gtk-engine-murrine
-    gtk_engines
     kdePackages.kde-gtk-config
     kdePackages.breeze-gtk
     lxappearance
@@ -216,9 +214,7 @@ in
 
   systemd.services.opencode = common.opencodeService;
 
-  services.journald.extraConfig = ''
-      SystemMaxUse=1G
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   services.openssh = {
     enable = true;
@@ -255,6 +251,7 @@ in
   };
 
   xdg.portal.enable = true;
+  xdg.portal.config.common.default = "*";
 
   services.libinput = {
     enable = true;
@@ -380,10 +377,10 @@ in
 
   services.avahi = {
     enable = true;
-    publish = {
-      enable = true;
-      domain = true;
-      addresses = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-domain = true;
+      publish-addresses = true;
     };
   };
 }

@@ -8,6 +8,6 @@
     host = "0.0.0.0";
     port = 11111;
     package = pkgs.ollama;
-    models = models-path;
+    modelsDir = models-path;
   };
 }

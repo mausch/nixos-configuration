@@ -134,12 +134,12 @@ common.recursiveMerge [
       defaultSession = "none+i3";
   };
 
-   services.xserver.desktopManager.gnome.enable = true;
+   services.desktopManager.gnome.enable = true;
    services.xserver.windowManager.i3 = {
           enable = true;
        configFile = "/etc/i3.conf";
        extraSessionCommands = ''
-         ${pkgs.xorg.xrdb}/bin/xrdb -merge <<EOF
+         ${pkgs.xrdb}/bin/xrdb -merge <<EOF
            UXTerm*selectToClipboard: true
            UXTerm*background: black
            UXTerm*foreground: white
@@ -344,6 +344,7 @@ common.recursiveMerge [
     after = [ "run-media-mauricio-12TB.mount" ];
   };
   users.users.immich.extraGroups = [ "users" ];
+  services.postgresql.package = pkgs.postgresql_18;
   services.immich = {
     enable = true;
     package = pkgs-unstable.immich;

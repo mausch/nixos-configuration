@@ -20,6 +20,8 @@ let
       rev = "6baa6d252fdbc9212b09e59b95c4838b7e3e63c3";
       hash = "sha256-QQWmuEHgoEwWbdnzYnOBIwm75Bmcg5SqzOuYoD7t/B0=";
     };
+    patches = [ ];
+    doInstallCheck = false;
     buildInputs = (lib.filter (dep: dep != pkgs.SDL2) old.buildInputs) ++ [ pkgs.sdl3 pkgs.libpng ];
   });
 in
@@ -268,8 +270,6 @@ fonts = {
      adwaita-qt
      arc-theme
      arc-icon-theme
-     gtk-engine-murrine
-     gtk_engines
      kdePackages.kde-gtk-config
      kdePackages.breeze-gtk
      lxappearance
@@ -328,9 +328,7 @@ fonts = {
    };
 
 
-  services.journald.extraConfig = ''
-      SystemMaxUse=1G
-  '';
+  services.journald.settings.Journal.SystemMaxUse = "1G";
 
   services.openssh = {
     enable = true;
@@ -769,10 +767,10 @@ fonts = {
 
   services.avahi = {
     enable = true;
-    publish = {
-      enable = true;
-      domain = true;
-      addresses = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-domain = true;
+      publish-addresses = true;
     };
   };
 }

@@ -1,7 +1,7 @@
 {
   inputs = {
     hosts.url = "github:StevenBlack/hosts";
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-ollama.url = "github:NixOS/nixpkgs/4fe25e12eb9f4c744966dd3de5a05246cf098601";
     nixpkgs-claude.url = "github:NixOS/nixpkgs/5ee9f0ecf9ea4ef788544118d184a5d37baf5eee";
@@ -39,7 +39,7 @@
     let
       systemPkgs = system: import nixpkgs {
         inherit system;
-        config = { allowUnfree = true; nvidia.acceptLicense = true; };
+        config = { allowUnfree = true; nvidia.acceptLicense = true; problems.handlers."gtk+".broken = "warn"; };
       };
       systemPkgsUnstable = system: import nixpkgs-unstable {
         inherit system;

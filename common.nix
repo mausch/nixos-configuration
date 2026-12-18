@@ -143,7 +143,7 @@ rec {
         vscode-extensions.ms-dotnettools.csdevkit
         # continue.continue
         # saoudrizwan.claude-dev
-        github.copilot
+        # github.copilot
         # rooveterinaryinc.roo-cline
         # thenuprojectcontributors.vscode-nushell-lang
        ]
