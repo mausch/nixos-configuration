@@ -248,7 +248,9 @@ fonts = {
 
   environment.systemPackages = common-unstable.packages ++ [ pkgs-claude.claude-code ] ++ (with pkgs;
   [
-      handy.packages.${system}.default
+      (handy.packages.${system}.default.overrideAttrs (old: {
+        buildInputs = old.buildInputs ++ [ pkgs.sqlite ];
+      }))
        terminal-web.packages.${system}.default
        secretspec.packages.${system}.default
        tailscale

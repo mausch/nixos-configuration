@@ -157,7 +157,9 @@ in
 
   environment.systemPackages = common-unstable.packages-cli ++ [ pkgs-claude.claude-code ] ++ (with pkgs;
   [
-    handy.packages.${system}.default
+    (handy.packages.${system}.default.overrideAttrs (old: {
+      buildInputs = old.buildInputs ++ [ pkgs.sqlite ];
+    }))
     tailscale
 
     xhost

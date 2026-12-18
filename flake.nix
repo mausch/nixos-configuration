@@ -24,7 +24,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     handy = {
-      url = "github:cjpais/Handy/v0.10.0";
+      url = "github:cjpais/Handy/v0.10.3";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.bun2nix.url = "github:nix-community/bun2nix/2.1.2";
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
