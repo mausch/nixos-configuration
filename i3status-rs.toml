@@ -34,8 +34,43 @@ block = "net"
 format = " $icon $ip "
 
 [[block]]
+block = "custom"
+command = '''
+for d in /sys/class/power_supply/ucsi-source-psy-*; do
+  [ -r "$d/online" ] || continue
+  [ "$(cat "$d/online")" = 1 ] || continue
+  v=$(cat "$d/voltage_now") || continue
+  c=$(cat "$d/current_now") || continue
+  [ "$v" -gt 0 ] && [ "$c" -gt 0 ] || continue
+  printf '{"icon":"bat_charging","text":"%dW"}\n' $((v * c / 1000000000000))
+  exit 0
+done
+printf '{"text":""}\n'
+'''
+json = true
+interval = 5
+hide_when_empty = true
+format = " $icon $text "
+
+[[block]]
+block = "custom"
+command = '''
+p=$(cat /sys/class/power_supply/BAT0/power_now 2>/dev/null) || p=0
+p=${p:-0}
+[ "$p" -lt 0 ] && p=$((-p))
+if [ "$p" -gt 0 ]; then
+  printf '{"icon":"weather_thunder","text":"%dW"}\n' $((p / 1000000))
+else
+  printf '{"text":""}\n'
+fi
+'''
+json = true
+interval = 5
+hide_when_empty = true
+format = " $icon $text "
+
+[[block]]
 block = "battery"
-charging_format = " $icon  $percentage $power {$time |}"
 if_command = "test -e /sys/class/power_supply/BAT0"
 [block.format]
 full = " $icon  $percentage {$time |}"
