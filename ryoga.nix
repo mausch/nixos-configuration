@@ -24,6 +24,9 @@ let
     doInstallCheck = false;
     buildInputs = (lib.filter (dep: dep != pkgs.SDL2) old.buildInputs) ++ [ pkgs.sdl3 pkgs.libpng ];
   });
+  pasystray = pkgs.pasystray.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./pasystray-null-server-info.patch ];
+  });
 in
 common.recursiveMerge [
   ollama
@@ -473,7 +476,7 @@ fonts = {
       extraSessionCommands = ''
         ${pkgs.blueman}/bin/blueman-applet &
         ${pkgs.udiskie}/bin/udiskie -t &
-        ${pkgs.pasystray}/bin/pasystray &
+        ${pasystray}/bin/pasystray &
         ${pkgs.ibus}/bin/ibus-daemon -d & # https://github.com/NixOS/nixpkgs/issues/408662
       '';
       extraPackages = with pkgs; [

@@ -1,0 +1,12 @@
+--- a/src/pulseaudio.c
++++ b/src/pulseaudio.c
+@@ -334,6 +334,9 @@ void pulseaudio_server_change_cb(pa_context* c, const pa_server_info* i, void*
+ 
+ void pulseaudio_server_add(const pa_server_info* i, void* userdata, gboolean is_new)
+ {
++    if(!i)
++        return;
++
+     menu_info_t* mi = userdata;
+     char* tooltip = server_info_str(i);
+     menu_info_item_update(mi, 0, "localhost", i->host_name, NULL, 0, tooltip, NULL, NULL, -1);
