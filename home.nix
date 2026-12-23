@@ -3,6 +3,7 @@ let common = import ./common.nix {
   inherit lib;
   inherit pkgs;
   inherit opencode system;
+  pkgs-unstable = pkgs-unstable;
 };
 in
 {

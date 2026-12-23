@@ -1,5 +1,206 @@
-{ lib, opencode ? null, pkgs, system ? pkgs.system }:
+{ lib, opencode ? null, pkgs, pkgs-unstable ? pkgs, system ? pkgs.system }:
 let
+  opencode-web = if opencode == null || system != "x86_64-linux" then null else
+    let
+      p = pkgs-unstable;
+      opencodeSrc = opencode.outPath;
+      runeSrc = p.fetchFromGitHub {
+        owner = "anomalyco";
+        repo = "rune";
+        rev = "0762f0724dee1661040455f44d7d7178e71410d8";
+        hash = "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+      };
+      buildWasm = { name, dir, outFile }: p.rustPlatform.buildRustPackage {
+        pname = name;
+        version = "0.1.0";
+        src = runeSrc;
+        cargoRoot = dir;
+        cargoLock.lockFile = "${runeSrc}/${dir}/Cargo.lock";
+        nativeBuildInputs = [ p.rustc p.cargo p.lld ];
+        dontCargoInstall = true;
+        doCheck = false;
+        buildPhase = ''
+          runHook preBuild
+          export CARGO_TARGET_DIR="$TMPDIR/target"
+          cd "${dir}"
+          cargo build --release --locked --offline --target wasm32-unknown-unknown -j "$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          mkdir -p "$out"
+          cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/${outFile}" "$out/"
+          runHook postInstall
+        '';
+      };
+      mermaid = buildWasm { name = "mermaid-wasm"; dir = "tools/mermaid-wasm"; outFile = "mermaid_wasm.wasm"; };
+      spell = buildWasm { name = "spell-wasm"; dir = "tools/spell-wasm"; outFile = "spell_wasm.wasm"; };
+      ghosttyVersion = "1.4.0-main+83fb956";
+      ghosttyVtTarball = p.fetchurl {
+        url = "https://tip.files.ghostty.org/83fb95624b0439ee660c2679b43b38c8b63769cd/libghostty-vt-source.tar.gz";
+        hash = "sha256-7Veum5VYHIjyYU6XbB0/FGwC1EOjwmE5IA653m5kXrQ=";
+      };
+      zigToolchain = p.stdenvNoCC.mkDerivation {
+        pname = "zig";
+        version = "0.17.0";
+        src = p.fetchurl {
+          urls = [
+            "https://ziglang.org/download/0.17.0/zig-x86_64-linux-0.17.0.tar.xz"
+            "https://ziglang.freetls.fastly.net/zig-x86_64-linux-0.17.0.tar.xz"
+            "https://pkg.hexops.org/zig/zig-x86_64-linux-0.17.0.tar.xz"
+            "https://zigmirror.hryx.net/zig/zig-x86_64-linux-0.17.0.tar.xz"
+            "https://zig.linus.dev/zig/zig-x86_64-linux-0.17.0.tar.xz"
+          ];
+          hash = "sha256-HL6d+fJ+a3jRTMvKQ7ZwOkBO957xxGPekB1/CI1OICY=";
+        };
+        nativeBuildInputs = [ p.xz ];
+        dontConfigure = true;
+        dontBuild = true;
+        dontFixup = true;
+        installPhase = ''
+          mkdir -p "$out"
+          cp -R ./* "$out/"
+        '';
+      };
+      ghosttyVtZigCache = p.stdenvNoCC.mkDerivation {
+        pname = "ghostty-vt-zig-cache";
+        version = ghosttyVersion;
+        src = ghosttyVtTarball;
+        nativeBuildInputs = [ p.git p.cacert ];
+        impureEnvVars = p.lib.fetchers.proxyImpureEnvVars ++ [ "GIT_PROXY_COMMAND" "SOCKS_SERVER" ];
+        dontConfigure = true;
+        dontFixup = true;
+        buildPhase = ''
+          export HOME="$TMPDIR"
+          export SSL_CERT_FILE="${p.cacert}/etc/ssl/certs/ca-bundle.crt"
+          export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-cache"
+          mkdir -p "$ZIG_GLOBAL_CACHE_DIR"
+          ${zigToolchain}/zig build \
+            -Demit-lib-vt=true \
+            -Doptimize=ReleaseFast \
+            -Dsimd=true \
+            -Dtarget=x86_64-linux-gnu.2.31 \
+            -Dcpu=baseline \
+            -Dversion-string=${ghosttyVersion} \
+            -Dapp-runtime=none \
+            -Demit-xcframework=false \
+            -Demit-themes=false \
+            --cache-dir "$TMPDIR/local-cache" \
+            --prefix "$TMPDIR/prefix" \
+            --help >/dev/null
+        '';
+        installPhase = ''
+          mkdir -p "$out/p"
+          cp "$TMPDIR/zig-cache"/p/*.tar.gz "$out/p/"
+        '';
+        outputHashAlgo = "sha256";
+        outputHashMode = "recursive";
+        outputHash = "sha256-uLbaDoikmVKYaTaRSqTss2QFd58h1TyeLYO51twy9AE=";
+      };
+      terminalWasm = p.rustPlatform.buildRustPackage {
+        pname = "terminal-wasm";
+        version = "0.1.0";
+        src = "${opencodeSrc}/packages/desktop";
+        cargoRoot = "tools/terminal-wasm";
+        cargoLock.lockFile = "${opencodeSrc}/packages/desktop/tools/terminal-wasm/Cargo.lock";
+        nativeBuildInputs = [ p.rustc p.cargo p.lld p.xz p.git p.cacert ];
+        dontCargoInstall = true;
+        doCheck = false;
+        postPatch = ''
+          patchShebangs apps/desktop/scripts scripts
+        '';
+        preBuild = ''
+          mkdir -p "$TMPDIR/ghostty-src" "$TMPDIR/ghostty-vt-cache/zig-pkg-cache/p"
+          tar -xzf ${ghosttyVtTarball} --strip-components=1 -C "$TMPDIR/ghostty-src"
+          cp ${ghosttyVtZigCache}/p/*.tar.gz "$TMPDIR/ghostty-vt-cache/zig-pkg-cache/p/"
+          chmod -R u+w "$TMPDIR/ghostty-src" "$TMPDIR/ghostty-vt-cache"
+          export GHOSTTY_SOURCE_DIR="$TMPDIR/ghostty-src"
+          export GHOSTTY_VT_CACHE_DIR="$TMPDIR/ghostty-vt-cache"
+          export ZIG="${zigToolchain}/zig"
+          export SSL_CERT_FILE="${p.cacert}/etc/ssl/certs/ca-bundle.crt"
+        '';
+        buildPhase = ''
+          runHook preBuild
+          export CARGO_TARGET_DIR="$TMPDIR/target"
+          cd tools/terminal-wasm
+          cargo build --release --locked --offline --target wasm32-unknown-unknown -j "$NIX_BUILD_CORES"
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          mkdir -p "$out"
+          cp "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/terminal_wasm.wasm" "$out/"
+          runHook postInstall
+        '';
+      };
+    in
+    p.rustPlatform.buildRustPackage {
+      pname = "opencode-web";
+      version = "2.6.4";
+      src = "${opencodeSrc}/packages/desktop";
+      cargoLock = {
+        lockFile = "${opencodeSrc}/packages/desktop/Cargo.lock";
+        outputHashes = {
+          "rune-0.0.1" = "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+          "psychoscript-0.9.0" = "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
+        };
+      };
+      nativeBuildInputs = [ p.powershell p.nodejs p.wasm-bindgen-cli_0_2_129 p.lld p.git ];
+      env = {
+        OPENCODE_WEB_FAST = "1";
+        OPENCODE_RUNE_VERSION = "2.6.4";
+        OPENCODE_RUNE_BUILD_CHANNEL = "stable";
+        WASM_BUDGET_RAW_MB = "0";
+        MERMAID_WASM = "${mermaid}/mermaid_wasm.wasm";
+        SPELL_WASM = "${spell}/spell_wasm.wasm";
+        TERMINAL_WASM = "${terminalWasm}/terminal_wasm.wasm";
+      };
+      postPatch = ''
+        patchShebangs apps/desktop/scripts scripts
+        substituteInPlace scripts/web.ps1 \
+          --replace-fail '$splitEnabled = -not $Dev' '$splitEnabled = $false'
+        awk '
+          /^\[\[patch\.unused\]\]/ { in_unused = 1; next }
+          /^\[\[/ { in_unused = 0 }
+          in_unused && /^name = "/ {
+            sub(/^name = "/, ""); sub(/"$/, "");
+            print
+          }
+        ' Cargo.lock | while IFS= read -r pkg; do
+          sed -i "/^$pkg = { git = /d" Cargo.toml
+        done
+      '';
+      dontCargoInstall = true;
+      dontFixup = true;
+      doCheck = false;
+      buildPhase = ''
+        runHook preBuild
+
+        vendor_dir="$NIX_BUILD_TOP/cargo-vendor-dir"
+        for paint_dir in "$vendor_dir"/rune-paint-*; do
+          if [ -d "$paint_dir" ] && [ ! -f "$paint_dir/shaders/clip.wgsl" ]; then
+            tmp_paint="$TMPDIR/$(basename "$paint_dir")"
+            cp -RL "$paint_dir" "$tmp_paint"
+            chmod -R u+w "$tmp_paint"
+            mkdir -p "$tmp_paint/shaders"
+            cp "$vendor_dir"/rune-render-*/src/shaders/*.wgsl "$tmp_paint/shaders/"
+            rm -rf "$paint_dir"
+            mv "$tmp_paint" "$paint_dir"
+          fi
+        done
+
+        export HOME="$TMPDIR"
+        pwsh -NoProfile -File scripts/web.ps1 -NoServe -Out "$NIX_BUILD_TOP/web-out"
+
+        runHook postBuild
+      '';
+      installPhase = ''
+        runHook preInstall
+        mkdir -p "$out"
+        cp -a "$NIX_BUILD_TOP/web-out"/. "$out/"
+        runHook postInstall
+      '';
+    };
   opencode-base = if opencode == null then null else
     opencode.packages.${system}.default.overrideAttrs (old: lib.optionalAttrs (system == "x86_64-linux") {
       node_modules = old.node_modules.overrideAttrs {
@@ -11,7 +212,16 @@ let
         substituteInPlace packages/cli/script/build.ts \
           --replace-fail 'createWebSocketStream, extension, Receiver, Sender, subprotocol, WebSocket, WebSocketServer' 'createWebSocketStream, Receiver, Sender, WebSocket, WebSocketServer'
       '';
-      env = (old.env or { }) // { OPENCODE_TARGET = "linux-x64-baseline"; };
+      buildPhase = ''
+        runHook preBuild
+        cd ./packages/cli
+        bun --bun ./script/build.ts --single --skip-install --skip-ripgrep
+        runHook postBuild
+      '';
+      env = (old.env or { }) // {
+        OPENCODE_TARGET = "linux-x64-baseline";
+        OPENCODE_WEB_DIR = "${opencode-web}";
+      };
     });
 in
 rec {

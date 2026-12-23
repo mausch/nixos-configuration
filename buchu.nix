@@ -5,6 +5,7 @@ let
     inherit pkgs;
     inherit lib;
     inherit opencode system;
+    pkgs-unstable = pkgs-unstable;
   };
   common-unstable = import ./common.nix {
     inherit lib opencode system;
