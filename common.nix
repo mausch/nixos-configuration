@@ -333,7 +333,7 @@ rec {
      krusader
      kdePackages.dolphin
      # plasma6Packages.kio-extras
-     peek
+     # peek
      # shutter
      nomacs
 
