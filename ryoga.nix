@@ -258,6 +258,7 @@ fonts = {
        terminal-web.packages.${system}.default
        secretspec.packages.${system}.default
        tailscale
+       i2c-tools
       # pkgs-unstable.ollama
 
      # gui tools

@@ -36,13 +36,25 @@ format = " $icon $ip "
 [[block]]
 block = "custom"
 command = '''
-for d in /sys/class/power_supply/ucsi-source-psy-*; do
-  [ -r "$d/online" ] || continue
-  [ "$(cat "$d/online")" = 1 ] || continue
-  v=$(cat "$d/voltage_now") || continue
-  c=$(cat "$d/current_now") || continue
-  [ "$v" -gt 0 ] && [ "$c" -gt 0 ] || continue
-  printf '{"icon":"bat_charging","text":"%dW"}\n' $((v * c / 1000000000000))
+command -v i2ctransfer >/dev/null 2>&1 || { printf '{"text":""}\n'; exit 0; }
+for d in /sys/class/i2c-dev/i2c-*; do
+  case "$(readlink -f "$d/device")" in
+    */i2c_designware.2/*) bus=${d##*-} ;;
+  esac
+done
+[ -n "$bus" ] || { printf '{"text":""}\n'; exit 0; }
+for a in 0x38 0x3f; do
+  out=$(i2ctransfer -y -f "$bus" w1@$a 0x34 r7@$a 2>/dev/null) || continue
+  set -- $out
+  [ "$1" = "0x06" ] || continue
+  [ $# -ge 5 ] || continue
+  pdo=$(( $2 | ($3 << 8) | ($4 << 16) | ($5 << 24) ))
+  [ "$pdo" -ne 0 ] || continue
+  [ $(( (pdo >> 30) & 3 )) -eq 0 ] || continue
+  volt=$(( ((pdo >> 10) & 0x3ff) * 50 ))
+  curr=$(( (pdo & 0x3ff) * 10 ))
+  [ "$volt" -gt 0 ] && [ "$curr" -gt 0 ] || continue
+  printf '{"icon":"bat_charging","text":"%dW"}\n' $(( volt * curr / 1000000 ))
   exit 0
 done
 printf '{"text":""}\n'
