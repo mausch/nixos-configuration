@@ -7,8 +7,8 @@ let
       runeSrc = p.fetchFromGitHub {
         owner = "anomalyco";
         repo = "rune";
-        rev = "0762f0724dee1661040455f44d7d7178e71410d8";
-        hash = "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+        rev = "591bc516d500b169855c176a50eab40f38c11dec";
+        hash = "sha256-uohehumJeJS1fUV3nCdQYwJjmxa/8ZgfVw/RaGyNfJ0=";
       };
       buildWasm = { name, dir, outFile }: p.rustPlatform.buildRustPackage {
         pname = name;
@@ -136,19 +136,19 @@ let
     in
     p.rustPlatform.buildRustPackage {
       pname = "opencode-web";
-      version = "2.6.4";
+      version = "2.6.7";
       src = "${opencodeSrc}/packages/desktop";
       cargoLock = {
         lockFile = "${opencodeSrc}/packages/desktop/Cargo.lock";
         outputHashes = {
-          "rune-0.0.1" = "sha256-UKY2nQ8tlkdf3PdCDzo6cz+3F0NGNg/sxqmcXKb7ty0=";
+          "rune-0.0.1" = "sha256-uohehumJeJS1fUV3nCdQYwJjmxa/8ZgfVw/RaGyNfJ0=";
           "psychoscript-0.9.0" = "sha256-uTNGxrulqKNyjryYfWK0Aqg3l8W+ufcFyt++iOaTYrM=";
         };
       };
       nativeBuildInputs = [ p.powershell p.nodejs p.wasm-bindgen-cli_0_2_129 p.lld p.git ];
       env = {
         OPENCODE_WEB_FAST = "1";
-        OPENCODE_RUNE_VERSION = "2.6.4";
+        OPENCODE_RUNE_VERSION = "2.6.7";
         OPENCODE_RUNE_BUILD_CHANNEL = "stable";
         WASM_BUDGET_RAW_MB = "0";
         MERMAID_WASM = "${mermaid}/mermaid_wasm.wasm";
