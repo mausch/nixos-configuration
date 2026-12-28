@@ -476,6 +476,7 @@ fonts = {
       enable = true;
       configFile = "/etc/i3.conf";
       extraSessionCommands = ''
+        ${pkgs.dunst}/bin/dunst &
         ${pkgs.blueman}/bin/blueman-applet &
         ${pkgs.udiskie}/bin/udiskie -t &
         ${pasystray}/bin/pasystray &
