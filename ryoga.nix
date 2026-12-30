@@ -555,12 +555,25 @@ fonts = {
 #  security.pam.services.login.fprintAuth = true;
 #  security.pam.services.xscreensaver.fprintAuth = true;
 
-  services.synergy.client = {
+  services.synergy.server = {
     enable = true;
     screenName = "RYOGA";
-    serverAddress = common.synergy-server;
     autoStart = true;
   };
+
+  environment.etc."synergy-server.conf".text = ''
+    section: screens
+      RYOGA:
+      BUCHU:
+      mauricio-Precision-Tower-5810:
+    end
+    section: links
+      RYOGA:
+        left = mauricio-Precision-Tower-5810
+      mauricio-Precision-Tower-5810:
+        right = RYOGA
+    end
+  '';
 
   services.autorandr.enable = true;
 

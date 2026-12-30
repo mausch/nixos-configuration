@@ -381,30 +381,6 @@ in
 
   virtualisation.oci-containers.backend = "docker";
 
-  services.synergy.server = {
-    enable = true;
-    screenName = "nixos-myn";
-    autoStart = true;
-  };
-
-  environment.etc."synergy-server.conf".text = ''
-    section: screens
-      nixos-myn:
-      RYOGA:
-      BUCHU:
-      mauricio-Precision-Tower-5810:
-    end
-    section: links
-      nixos-myn:
-        right = RYOGA
-        left = mauricio-Precision-Tower-5810
-      RYOGA:
-        left = nixos-myn
-      mauricio-Precision-Tower-5810:
-        right = nixos-myn
-    end
-  '';
-
   services.autorandr.enable = true;
 
   networking.extraHosts = builtins.readFile ./extraHosts;

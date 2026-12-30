@@ -421,7 +421,7 @@ rec {
     distributedBuilds = true;
   };
 
-  synergy-server = "192.168.1.93";
+  synergy-server = "192.168.1.216";
 
   opencodePackage = opencode-base;
 
