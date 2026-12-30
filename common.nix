@@ -348,35 +348,6 @@ rec {
 
      # (import (fetchTarball https://github.com/nix-community/rnix-lsp/archive/23df7ab20b71896ac47da8dab6d4bcc6e8f994d5.tar.gz))
 
-     (vscode-with-extensions.override {
-       vscodeExtensions = (with vscode-extensions; [
-        jnoortheen.nix-ide
-        ms-vscode-remote.remote-containers
-        ms-vscode-remote.remote-ssh
-        vscode-extensions.ms-dotnettools.csdevkit
-        # continue.continue
-        # saoudrizwan.claude-dev
-        # github.copilot
-        # rooveterinaryinc.roo-cline
-        # thenuprojectcontributors.vscode-nushell-lang
-       ]
-        ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
-          {
-            name = "vscode-nushell-lang";
-            publisher = "TheNuProjectContributors";
-            version = "2.0.4";
-            sha256 = "sha256-se39Zcy7WsTafe3m5QcWJkfRPXresNPLNiI8Oyx0G5I=";
-          }
-          {
-            name = "gemini-cli-vscode-ide-companion";
-            publisher = "Google";
-            version = "0.20.0";
-            hash = "sha256-gJ7ghOOrk4kvzReqfB6ZRhFonOdpJXcPh7voBgCwqPg=";
-          }
-        ]
-      );
-     })
-
   ];
 
   packages = packages-cli ++ packages-gui;
