@@ -211,6 +211,9 @@ let
           --replace-fail '...(executablePath ? { executablePath } : {}),' 'executablePath: executablePath ?? process.execPath,'
         substituteInPlace packages/cli/script/build.ts \
           --replace-fail 'createWebSocketStream, extension, Receiver, Sender, subprotocol, WebSocket, WebSocketServer' 'createWebSocketStream, Receiver, Sender, WebSocket, WebSocketServer'
+        # Workaround for https://github.com/anomalyco/opencode/issues/63250
+        substituteInPlace packages/server/src/middleware/authorization.ts \
+          --replace-fail 'return mode === undefined || mode === "navigate"' 'return mode === "navigate" || (mode === undefined && !(request.headers["user-agent"] ?? "").startsWith("Mozilla/"))'
       '';
       buildPhase = ''
         runHook preBuild
