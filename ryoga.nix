@@ -1,4 +1,4 @@
-{ lib, config, pkgs, pkgs-unstable, pkgs-ollama, pkgs-claude, opencode, opencode-cli-wrapper, system, fprintd, handy, secretspec, terminal-web, pi-web, ... }:
+{ lib, config, pkgs, pkgs-unstable, pkgs-ollama, pkgs-claude, opencode, opencode-cli-wrapper, system, handy, secretspec, terminal-web, pi-web, ... }:
 
 let
   common = import ./common.nix {
@@ -547,10 +547,10 @@ fonts = {
   programs.virt-manager.enable = true;
 
   # does not work, see https://gitlab.freedesktop.org/libfprint/libfprint/issues/89
-  services.fprintd = {
-    enable = true;
-    package = fprintd.packages.${system}.default;
-  };
+  # services.fprintd = {
+  #   enable = true;
+  #   package = fprintd.packages.${system}.default;
+  # };
   security.pam.services.i3lock.fprintAuth = false;
 #  security.pam.services.login.fprintAuth = true;
 #  security.pam.services.xscreensaver.fprintAuth = true;

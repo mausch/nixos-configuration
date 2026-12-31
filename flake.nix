@@ -19,10 +19,10 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.opencode.follows = "opencode";
     };
-    fprintd = {
-      url = "path:/home/mauricio/prg/fprintd";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # fprintd = {
+    #   url = "path:/home/mauricio/prg/fprintd";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
     handy = {
       url = "github:cjpais/Handy/v0.10.3";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -37,7 +37,7 @@
     pi-web.url = "git+https://gist.github.com/mausch/9a9acfbafb5944b7ab97ab4ca3befcd3.git";
   };
 
-  outputs = { hosts, nixpkgs, nixpkgs-unstable, nixpkgs-ollama, nixpkgs-claude, home-manager, nix-lang-server, opencode, opencode-cli-wrapper, fprintd, handy, secretspec, sops-nix, terminal-web, pi-web, self }:
+  outputs = { hosts, nixpkgs, nixpkgs-unstable, nixpkgs-ollama, nixpkgs-claude, home-manager, nix-lang-server, opencode, opencode-cli-wrapper, handy, secretspec, sops-nix, terminal-web, pi-web, self }:
     let
       systemPkgs = system: import nixpkgs {
         inherit system;
@@ -78,7 +78,7 @@
             }
           ];
           specialArgs = {
-            inherit fprintd handy secretspec terminal-web opencode-cli-wrapper pi-web;
+            inherit handy secretspec terminal-web opencode-cli-wrapper pi-web;
             pkgs-unstable = systemPkgsUnstable "x86_64-linux";
             pkgs-ollama = systemPkgsOllama "x86_64-linux";
             pkgs-claude = systemPkgsClaude "x86_64-linux";
