@@ -43,11 +43,6 @@ in
   };
 
   hardware.graphics.enable = true;
-  hardware.nvidia = {
-    package = config.boot.kernelPackages.nvidiaPackages.legacy_470;
-    open = false;
-    modesetting.enable = true;
-  };
 
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
@@ -300,7 +295,7 @@ in
 
   services.xserver = {
     enable = true;
-    videoDrivers = [ "nvidia" ];
+    videoDrivers = [ "modesetting" ];
     dpi = 96;
     xkb.layout = "us";
 
